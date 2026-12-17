@@ -69,16 +69,15 @@ Try an offset in mm, positive = right / down: `X=0.5 Y=-1 DRAFT=1 ./build.sh lab
 When it lines up, write the values into `X` and `Y` at the top of `build.sh` and into the table above,
 so every later label uses them.
 
-### How we know, and what is not tested yet
+### How we know
 
 - The margin was read from a photo of an `EDGES=1` test print on 17.12.2026 (the 5 mm ring printed on
   all sides, the 4 mm ring was cut off or right on the limit), not measured with a ruler.
 - We tried a 2 mm white frame: the panel border was cut off on the outer edge of both columns.
-- The 0 / 0 offset is from plain-paper prints that looked centred. Nothing has been printed on an actual
-  sticker sheet yet, so the offset and the 0.5 mm top margin are unconfirmed against the die cuts.
-- Not checked: which side the printer prints on, and whether the driver has a "Labels" paper type
-  (worth selecting if it does).
-- Only the line-art draft has been printed; the colour version has not.
+- `out/example.pdf` was printed on a real TopStick 8716 sheet on 17.12.2026 with offset 0 / 0 and the
+  settings above, and it looked good. So the offset and the 0.5 mm top margin work as they are.
+- Not written down: which way up the sheet goes in the tray, and which paper type was selected.
+  Note them here at the next print.
 
 ### Measuring a new printer
 
