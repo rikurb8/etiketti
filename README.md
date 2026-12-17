@@ -44,7 +44,7 @@ background, where the frame does not show at all.
 | | |
 |---|---|
 | Sticker sheet | TopStick No. 8716: A4 portrait, 8 labels (2 columns x 4 rows), each 105 x 74 mm, no gaps |
-| Printer | HP Color LaserJet Pro MF... (colour laser) |
+| Printer | HP Color LaserJet Pro MFP 4302dw (colour laser) |
 | Unprintable margin | about 4.2 mm on all four sides of the sheet |
 | X / Y offset | 0 / 0 |
 | Bottle | 0,75 L |
