@@ -2,12 +2,24 @@
   <!-- Units are mm. The artwork is drawn on a 6 mm margin, then scaled up 3 % by the nested svg below,
        leaving a 4.6 mm margin left/right and 5.1 mm top/bottom. The printer cannot print the outer ~4.2 mm
        of the sheet (measured with EDGES=1), so this is the largest size that is not cut off. -->
+
+  <!-- EDIT PER BEER: every text that changes from beer to beer is here, once. -->
+  <defs>
+    <text id="t-number">#0001</text>
+    <!-- textLength pins the name to 52 mm wide: adjust it when the name gets longer or shorter -->
+    <text id="t-name" textLength="52" lengthAdjust="spacingAndGlyphs">LÄNSITUULI</text>
+    <text id="t-tagline">IDÄSTÄ</text>
+    <text id="t-style">WEST COAST IPA</text>
+    <text id="t-abv">~7,2%</text>
+    <text id="t-details">0,75 L · BOTTLED 12/2026 · DRINK FRESH</text>
+  </defs>
+
   <!-- Low-ink line-art version: active when loaded as example.svg#draft (DRAFT=1 ./build.sh). -->
   <style>
     .draft-only { display: none }
     #draft:target .draft-only { display: inline }
     #draft:target g * { fill: #fff; stroke: #000; stroke-width: 0.5; stroke-linejoin: round; mask: none }
-    #draft:target g text { fill: #000; stroke: none }
+    #draft:target g text, #draft:target g use { fill: #000; stroke: none }
     #draft:target g .hollow { fill: #fff; stroke: #000; stroke-width: 0.5 }
     #draft:target g .shadow { display: none }
     #draft:target g .thick { stroke-width: 1 }
@@ -51,29 +63,28 @@
   <g font-family="Menlo, 'Courier New', monospace" font-size="2.5" letter-spacing="0.4" fill="#fff">
     <text x="10" y="12.5">OSAAMISKESKUS SERIES</text>
     <text x="95" y="12.5" text-anchor="end">HERTTONIEMI · HELSINKI</text>
-    <text x="10" y="65.5">0,75 L · BOTTLED 12/2026 · DRINK FRESH</text>
+    <use href="#t-details" x="10" y="65.5"/>
   </g>
 
-  <!-- textLength pins the width so a fallback font cannot overflow -->
   <g font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900">
     <g transform="rotate(-5 10 40)">
-      <text class="shadow" x="10.6" y="24.6" font-size="10" fill="#1b0f4a">#0001</text>
-      <text class="hollow" x="10" y="24" font-size="10" fill="#ffe14d">#0001</text>
+      <use href="#t-number" class="shadow" x="10.6" y="24.6" font-size="10" fill="#1b0f4a"/>
+      <use href="#t-number" class="hollow" x="10" y="24" font-size="10" fill="#ffe14d"/>
       <!-- Beer name: the main thing on the label -->
       <g font-family="'Phosphate Solid', Phosphate, Impact, sans-serif" font-weight="400" font-size="12.5">
-        <text class="shadow" x="10.8" y="38.8" fill="#1b0f4a" textLength="52" lengthAdjust="spacingAndGlyphs">LÄNSITUULI</text>
-        <text x="10" y="38" fill="#fff" textLength="52" lengthAdjust="spacingAndGlyphs">LÄNSITUULI</text>
-        <text class="shadow" x="62.6" y="47.6" font-size="7.5" letter-spacing="0.6" text-anchor="end" fill="#1b0f4a">IDÄSTÄ</text>
-        <text x="62" y="47" font-size="7.5" letter-spacing="0.6" text-anchor="end" fill="#ffe14d">IDÄSTÄ</text>
+        <use href="#t-name" class="shadow" x="10.8" y="38.8" fill="#1b0f4a"/>
+        <use href="#t-name" x="10" y="38" fill="#fff"/>
+        <use href="#t-tagline" class="shadow" x="62.6" y="47.6" font-size="7.5" letter-spacing="0.6" text-anchor="end" fill="#1b0f4a"/>
+        <use href="#t-tagline" x="62" y="47" font-size="7.5" letter-spacing="0.6" text-anchor="end" fill="#ffe14d"/>
       </g>
     </g>
     <!-- Banner keeps the style line clear of the waves -->
     <rect x="9" y="53.6" width="54" height="6.6" rx="3.3" fill="#ffe14d"/>
-    <text x="36.6" y="58.3" text-anchor="middle" font-family="Futura, 'Avenir Next', sans-serif" font-weight="700" font-size="3.8" letter-spacing="1.2" fill="#1b0f4a">WEST COAST IPA</text>
+    <use href="#t-style" x="36.6" y="58.3" text-anchor="middle" font-family="Futura, 'Avenir Next', sans-serif" font-weight="700" font-size="3.8" letter-spacing="1.2" fill="#1b0f4a"/>
 
     <g transform="translate(88.5 56) rotate(12)">
       <polygon points="9.50,0.00 7.41,1.69 8.56,4.12 5.94,4.74 5.92,7.43 3.30,6.85 2.11,9.26 0.00,7.60 -2.11,9.26 -3.30,6.85 -5.92,7.43 -5.94,4.74 -8.56,4.12 -7.41,1.69 -9.50,0.00 -7.41,-1.69 -8.56,-4.12 -5.94,-4.74 -5.92,-7.43 -3.30,-6.85 -2.11,-9.26 -0.00,-7.60 2.11,-9.26 3.30,-6.85 5.92,-7.43 5.94,-4.74 8.56,-4.12 7.41,-1.69" class="thick" fill="#ff2e88" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
-      <text y="0.5" font-size="3.9" fill="#fff" text-anchor="middle">~7,2%</text>
+      <use href="#t-abv" y="0.5" font-size="3.9" fill="#fff" text-anchor="middle"/>
       <text y="4" font-size="2" fill="#fff" text-anchor="middle" letter-spacing="0.3">ALC/VOL</text>
     </g>
   </g>

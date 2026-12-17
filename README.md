@@ -2,21 +2,54 @@
 
 Beer bottle labels: design one label, get a printable A4 PDF with 8 of them.
 
+![Example label](docs/example.png)
+
 ```sh
-./build.sh labels/example.svg                     # out/example.pdf, the real thing
-DRAFT=1 OUTLINE=1 ./build.sh labels/example.svg   # out/example-draft.pdf, low-ink test print
+DRAFT=1 ./build.sh labels/example.svg   # out/example-draft.pdf, test print for plain paper
+./build.sh labels/example.svg           # out/example.pdf, print this on the sticker sheet
 ```
 
-## Our setup
+Needs macOS with Google Chrome (set `CHROME=/path/to/chrome` if it is not in /Applications).
+Output goes to `out/`, which is not committed.
+
+## The rules every label must follow
+
+A label can look like anything. To print right on our printer it only has to follow these:
+
+1. **Size 105 x 74 mm, landscape.** An SVG with that artboard, or a PNG of 1240 x 874 px (300 dpi)
+   or 2480 x 1748 px (600 dpi). No bleed, no crop marks.
+2. **Keep the outer 4.6 mm on the left and right, and 4 mm on the top and bottom, white or unimportant.**
+   The printer cannot print the outer 4.2 mm of the sheet, and the labels touch the sheet edges.
+   Anything in that strip is cut off on some of the 8 labels and not on others.
+3. **Check with a draft before using a sticker sheet.** `DRAFT=1` marks the strip the printer cannot
+   print in red. If your artwork touches the red, it will be cut off.
+
+Two ways to live with rule 2: a coloured panel with a white frame around it (the example), or a white
+background, where the frame does not show at all.
+
+## New beer, step by step
+
+1. Make the label: copy `labels/example.svg` to `labels/<name>.svg` and edit it (see below),
+   or export your own design to `labels/<name>.svg` or `.png` following the rules above.
+2. `DRAFT=1 ./build.sh labels/<name>.svg`
+3. Print `out/<name>-draft.pdf` on plain paper with the print settings below.
+4. Check the print:
+   - a grey cut-line box measures exactly 105 x 74 mm with a ruler,
+   - nothing of the artwork is cut off on any of the 8 labels,
+   - held against a sticker sheet up to the light, the grey lines sit on the die cuts.
+5. `./build.sh labels/<name>.svg` and print `out/<name>.pdf` on the sticker sheet, same settings.
+
+## Our printer
 
 | | |
 |---|---|
 | Sticker sheet | TopStick No. 8716: A4 portrait, 8 labels (2 columns x 4 rows), each 105 x 74 mm, no gaps |
 | Printer | HP Color LaserJet Pro MF... (colour laser) |
 | Unprintable margin | about 4.2 mm on all four sides of the sheet |
-| X / Y offset | 0 / 0 (plain-paper tests looked centred) |
+| X / Y offset | 0 / 0 |
 | Bottle | 0,75 L |
 
+The margin and the offset are set at the top of `build.sh` (`MARGIN`, `X`, `Y`) and apply to every label.
 The label grid is 210 x 296 mm, so 0.5 mm is assumed spare at the top and bottom of the sheet.
 
 ### Print settings that work
@@ -30,78 +63,48 @@ The preview is right when the label grid touches the left and right edges of the
 With Letter selected the whole sheet shrinks to about 91 %: the labels come out about 97 mm wide,
 with white strips at the sides and a 2 cm strip at the bottom. That is a dialog problem, X/Y cannot fix it.
 
-### What the margin means for the design
+### If the print is shifted
 
-The labels touch the sheet edges and the printer cannot print the outer ~4.2 mm, so every label gets
-a white frame: artwork must stay at least **4.6 mm** from the left and right label edges and **4 mm**
-from the top and bottom. `labels/example.svg` is already as big as it can go (4.6 mm sides, 5.1 mm top
-and bottom). We tried 2 mm: the outer border was cut off on both columns.
+Try an offset in mm, positive = right / down: `X=0.5 Y=-1 DRAFT=1 ./build.sh labels/<name>.svg`.
+When it lines up, write the values into `X` and `Y` at the top of `build.sh` and into the table above,
+so every later label uses them.
 
-The margin was read from a photo of an `EDGES=1` test print on 17.12.2026 (the 5 mm ring printed on all
-sides, the 4 mm ring was cut off or right on the limit), not measured with a ruler.
+### How we know, and what is not tested yet
 
-### Not tested yet
-
-- Printing on an actual sticker sheet. Everything so far was on plain paper, so the 0.5 mm top margin
-  and the 0 / 0 offset are unconfirmed against the die cuts.
-- Which side the printer prints on, and whether the driver has a "Labels" paper type (worth selecting if it does).
-- The colour version on paper; only the line-art draft has been printed.
-
-## New beer, step by step
-
-1. Copy `labels/example.svg` to `labels/<name>.svg` and edit it (see below).
-2. `DRAFT=1 OUTLINE=1 ./build.sh labels/<name>.svg` and print `out/<name>-draft.pdf` on plain paper
-   with the settings above.
-3. Check with a ruler that a cut-line box is exactly 105 x 74 mm, and that the thick border is complete
-   on all 8 labels. Hold the print against a sticker sheet up to the light.
-4. If it is shifted, rebuild with an offset in mm (positive = right / down), e.g. `X=0.5 Y=-1`,
-   and write the values into the table above.
-5. `./build.sh labels/<name>.svg` (keeping X/Y) and print `out/<name>.pdf` on the sticker sheet.
-
-## Editing the label
-
-`labels/example.svg` is plain text with coordinates in mm. What to change per beer:
-
-| What | Where in the file |
-|---|---|
-| Series number | the two `#0001` texts (shadow and front) |
-| Beer name | the `LÄNSITUULI` and `IDÄSTÄ` texts (shadow and front each) |
-| Style | `WEST COAST IPA` |
-| ABV | `~7,2%` |
-| Size, bottling date | the bottom line, `0,75 L · BOTTLED 12/2026 · DRINK FRESH` |
-| Colours | the `sky` gradient and the `fill` values on the sun and waves |
-
-- **Name length.** `LÄNSITUULI` is pinned to 52 mm wide with `textLength`, so a longer name gets squeezed
-  and a shorter one stretched. Change the `textLength` or the font size to suit.
-- **Brand mark.** Every label carries the Herttoniemi water tower (vesitorni): the `<g id="vesitorni">`
-  group. Keep it in new designs, recolour it freely.
-- **Size.** The artwork is drawn with a 6 mm margin and scaled up 3 % by the nested `<svg>` near the top.
-  For a scale `s`, its four numbers are `x = -52.5 (s - 1)`, `y = -37 (s - 1)`, `width = 105 s`, `height = 74 s`.
-- **Fonts.** Phosphate, Futura, Arial Black and Menlo, all shipped with macOS. Built on another machine
-  the label falls back to other fonts and looks different.
-- **Draft mode.** The `<style>` block at the top turns the label into line art for `DRAFT=1`. Keep it,
-  and keep the `shadow`, `hollow` and `thick` classes on the elements that have them.
-
-A label can also be a finished PNG or SVG from a design tool: 105 x 74 mm artboard, or 1240 x 874 px
-at 300 dpi (2480 x 1748 px at 600 dpi), no bleed, artwork inside the margins above. `DRAFT=1` does not
-work for those; use `BW=1` for test prints.
-
-## build.sh options
-
-Needs Google Chrome (set `CHROME=/path/to/chrome` if it is not in /Applications). Output goes to `out/`,
-which is not committed. Options are environment variables and can be combined:
-
-| Option | Effect |
-|---|---|
-| `OUTLINE=1` | thin grey cut lines around each label |
-| `DRAFT=1` | low-ink line art, written to `out/<name>-draft.pdf` |
-| `BW=1` | greyscale copy, written to `out/<name>-bw.pdf` |
-| `X=0.5 Y=-1` | shift everything in mm, positive = right / down |
-| `EDGES=1` | red rings 1 to 8 mm in from the paper edge, for measuring a printer's margin |
+- The margin was read from a photo of an `EDGES=1` test print on 17.12.2026 (the 5 mm ring printed on
+  all sides, the 4 mm ring was cut off or right on the limit), not measured with a ruler.
+- We tried a 2 mm white frame: the panel border was cut off on the outer edge of both columns.
+- The 0 / 0 offset is from plain-paper prints that looked centred. Nothing has been printed on an actual
+  sticker sheet yet, so the offset and the 0.5 mm top margin are unconfirmed against the die cuts.
+- Not checked: which side the printer prints on, and whether the driver has a "Labels" paper type
+  (worth selecting if it does).
+- Only the line-art draft has been printed; the colour version has not.
 
 ### Measuring a new printer
 
-`EDGES=1 DRAFT=1 OUTLINE=1 ./build.sh labels/example.svg`, print on plain paper. The 5 mm ring is drawn
-thick: on each side, count outward from it to the last ring that printed, and the margin is just under
-that many mm. If the 1 mm ring printed, or there is white paper outside the grey outer cut line, the
-print was scaled down and the test is void.
+`EDGES=1 ./build.sh labels/example.svg`, print `out/example-draft.pdf` on plain paper. It adds red rings
+1 to 8 mm in from the paper edge, with the 5 mm ring drawn thick. On each side, count outward from the
+thick ring to the last ring that printed: the margin is just under that many mm. Put it in `MARGIN` in
+`build.sh` and update rule 2 (margin + 0.4 mm for the sides). If the 1 mm ring printed, or there is white
+paper outside the grey cut lines, the print was scaled down and the test is void.
+
+## Editing the example label
+
+`labels/example.svg` is plain text with coordinates in mm. Open it in a browser to preview it;
+add `#draft` to the address for the line-art version.
+
+The texts that change per beer are in one block at the top of the file, marked `EDIT PER BEER`:
+series number, name, second name line, style, ABV, and the bottom line with size and bottling date.
+
+- **Name length.** The name is pinned to 52 mm wide with `textLength`, so a longer name gets squeezed
+  and a shorter one stretched. Change the `textLength` in the same block to suit.
+- **Colours.** The `sky` gradient and the `fill` values on the sun and waves.
+- **Brand mark.** Every label carries the Herttoniemi water tower (vesitorni): the `<g id="vesitorni">`
+  group. Copy it into new designs, recolour it freely.
+- **Size.** The artwork is drawn with a 6 mm margin and scaled up 3 % by the nested `<svg>`, which puts
+  it right at the limit of rule 2. Leave it alone.
+- **Fonts.** Phosphate, Futura, Arial Black and Menlo, all shipped with macOS. Built on another machine
+  the label falls back to other fonts and looks different.
+- **Draft mode.** The `<style>` block turns the label into line art when built with `DRAFT=1`. Keep it,
+  and keep the `shadow`, `hollow` and `thick` classes on the elements that have them. A label without
+  this block still works: its draft is a faded grey copy.
